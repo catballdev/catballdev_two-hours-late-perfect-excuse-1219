@@ -21,15 +21,15 @@ def main():
     # Anchor on main.py's own location, never the working directory:
     # the grader may run this file from a completely different cwd.
     line_file = Path(__file__).resolve().parent / "line.txt"
-    message = line_file.read_text(encoding="utf-8")
+    excuse = line_file.read_text(encoding="utf-8")
 
     out_dir = output_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    entry = out_dir / "entry.txt"
-    entry.write_text(message, encoding="utf-8")
+    entry_path = out_dir / "entry.txt"
+    entry_path.write_text(excuse, encoding="utf-8")
     # Pin 0644 so every file we leave behind is readable, umask or not.
-    entry.chmod(0o644)
+    entry_path.chmod(0o644)
 
 
 if __name__ == "__main__":
