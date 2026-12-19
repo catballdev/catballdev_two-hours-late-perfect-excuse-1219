@@ -1,29 +1,34 @@
-"""Deliver the contest entry message where the grader expects it.
+"""Deliver the contest entry message where the grader looks for it.
 
-Reads line.txt (the one-line excuse) from this script's own directory --
-never from the caller's working directory, since the grader runs main.py
-from elsewhere -- and copies it verbatim to entry.txt inside the output
-directory given by MAKEFUN_OUTPUT_DIR, defaulting to /output. Standard
-library only and fully deterministic: repeated runs over an unchanged
-line.txt always produce identical bytes.
+Reads line.txt -- the one-line excuse -- from this script's own
+directory, never from the caller's working directory (the grader runs
+main.py from elsewhere), and copies it verbatim to entry.txt inside
+MAKEFUN_OUTPUT_DIR, or /output when that variable is unset. Standard
+library only, fully deterministic: repeated runs over an unchanged
+line.txt always write identical bytes.
 """
 
 import os
 from pathlib import Path
 
 
+def output_dir():
+    """Where entry.txt lands: MAKEFUN_OUTPUT_DIR if set, else /output."""
+    return Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+
+
 def main():
-    # Anchor on main.py's own location, never the working directory.
+    # Anchor on main.py's own location, never the working directory:
+    # the grader may run this file from a completely different cwd.
     line_file = Path(__file__).resolve().parent / "line.txt"
     message = line_file.read_text(encoding="utf-8")
 
-    # The grader may relocate the output via MAKEFUN_OUTPUT_DIR.
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir = output_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
 
     entry = out_dir / "entry.txt"
     entry.write_text(message, encoding="utf-8")
-    # 0644 regardless of umask, so every file left behind is readable.
+    # Pin 0644 so every file we leave behind is readable, umask or not.
     entry.chmod(0o644)
 
 
